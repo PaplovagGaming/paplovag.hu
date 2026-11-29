@@ -1,4 +1,4 @@
-<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SLNQ8tH2Y7ycKj3yuGNGT1Ro+UT1hDCfDaFmdu3/3yY='; style-src 'unsafe-inline'; img-src data: https://yt3.ggpht.com https://yt3.googleusercontent.com; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>Paplovag Gaming | Átlátszó OBS-fedvény</title>
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7D+ktRMy8rCXARwk5oGo+n/ZoHLR75wzBzO2hok+Mgg='; style-src 'unsafe-inline'; img-src data: https://yt3.ggpht.com https://yt3.googleusercontent.com; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>Paplovag Gaming | Átlátszó OBS-fedvény</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent!important;color:#fff5ef}
 #stage{position:absolute;width:2560px;height:1440px;transform-origin:0 0;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
@@ -11,7 +11,10 @@ h2{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;
 h2>span:first-child::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;vertical-align:3px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .pages{display:flex;gap:7px;align-items:center;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:1.5px}
 .pages i{width:15px;height:5px;border-radius:5px;background:var(--accent);opacity:.30}.pages i.on{opacity:1}
-.items{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.items{position:relative;overflow:hidden;min-height:65px;isolation:isolate}
+.support-page{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;min-height:65px;width:100%;min-width:0}
+.support-page.exiting{position:absolute;top:0;left:0;pointer-events:none}
+.avatar.preparing{visibility:hidden}
 .item{min-width:0;height:65px;display:flex;align-items:center;gap:12px;padding:5px 10px;border-radius:9px;border:1px solid #e2c8f233;background:#e0ceff0b}
 .avatar{width:48px;height:48px;flex:none;border-radius:50%;object-fit:cover;border:1px solid var(--accent)}
 .name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:32px;font-weight:750;letter-spacing:-.25px}
@@ -54,8 +57,11 @@ function putName(slot,person){
   const span=document.createElement('span');span.className='name';span.textContent=person.n;
   if(person.a){
     const im=document.createElement('img');im.className='avatar';im.alt='';im.referrerPolicy='no-referrer';
-    im.onload=()=>{el.classList.remove('textonly');el.prepend(im);};
-    im.onerror=()=>{};im.src=person.a;
+    im.classList.add('preparing');
+    el.classList.remove('textonly');el.append(im);
+    im.onload=()=>im.classList.remove('preparing');
+    im.onerror=()=>{im.remove();el.classList.add('textonly');};
+    im.src=person.a;
   }
   el.append(span);slot.append(el);
 }
@@ -67,16 +73,28 @@ function showBand(id,people,perPage,ms){
   let index=0, timer=null, active=!document.hidden, nextOnShow=false;
   if(id==='yt'){try{index=(Number(localStorage.getItem(key))||0)%total;}catch{}}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function draw(){
-    slot.replaceChildren();count.replaceChildren();
+  let current=null;
+  function draw(slide=false){
+    count.replaceChildren();
     count.setAttribute('aria-label', (index+1)+' / '+total);
     if(total>5) count.textContent=String(index+1).padStart(String(total).length,'0')+' / '+total;
     else if(total>1) for(let i=0;i<total;i++){let d=document.createElement('i');if(i===index)d.className='on';count.append(d);}
-    people.slice(index*perPage,index*perPage+perPage).forEach(x=>putName(slot,x));
-    if(!reduce&&typeof slot.animate==='function')slot.animate([{opacity:.35},{opacity:1}],{duration:145,easing:'ease-out'});
+    const incoming=document.createElement('div');incoming.className='support-page';incoming.dataset.page=String(index+1);
+    people.slice(index*perPage,index*perPage+perPage).forEach(x=>putName(incoming,x));
+    if(slide&&current&&!reduce&&typeof incoming.animate==='function'){
+      const outgoing=current;outgoing.classList.add('exiting');outgoing.setAttribute('aria-hidden','true');
+      slot.replaceChildren(outgoing,incoming);
+      const duration=id==='pat'?420:330;
+      const motion={duration,easing:'cubic-bezier(.32,.04,.22,1)'};
+      const done=outgoing.animate([{transform:'translateX(0)'},{transform:'translateX(calc(-100% - 12px))'}],motion);
+      incoming.animate([{transform:'translateX(calc(100% + 12px))'},{transform:'translateX(0)'}],motion);
+      done.finished.then(()=>outgoing.remove(),()=>outgoing.remove());
+    }else slot.replaceChildren(incoming);
+    current=incoming;
+    if(active&&total>1&&typeof Image==='function')people.slice(((index+1)%total)*perPage,((index+1)%total)*perPage+perPage).forEach(p=>{if(p.a){const im=new Image();im.referrerPolicy='no-referrer';im.src=p.a;}});
     if(id==='yt'&&active){try{localStorage.setItem(key,String((index+1)%total));}catch{}}
   }
-  function queue(){clearTimeout(timer);if(active&&total>1)timer=setTimeout(()=>{index=(index+1)%total;draw();queue();},ms);}
+  function queue(){clearTimeout(timer);if(active&&total>1)timer=setTimeout(()=>{index=(index+1)%total;draw(true);queue();},ms);}
   function visibility(on){if(active===on)return;active=on;
     if(!active){clearTimeout(timer);nextOnShow=true;return;}
     if(nextOnShow&&id==='yt')index=(index+1)%total;
@@ -87,5 +105,5 @@ function showBand(id,people,perPage,ms){
   addEventListener('obsSourceVisibleChanged',e=>{if(typeof e.detail?.visible==='boolean')visibility(e.detail.visible);});
   draw();queue();
 }
-getRoster().then(c=>{showBand('pat',members(c.patreon),3,3000);showBand('yt',members(c.youtube),4,2000);});
+getRoster().then(c=>{showBand('pat',members(c.patreon),3,5000);showBand('yt',members(c.youtube),4,2000);});
 </script></body></html>
