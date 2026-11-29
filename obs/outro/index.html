@@ -1,4 +1,4 @@
-<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6Pyg+n4cDZmiqIeOgAFarVmVRYGxLc2y1iNMF6wIaSc='; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>Paplovag Gaming | Átlátszó OBS-fedvény</title>
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SLNQ8tH2Y7ycKj3yuGNGT1Ro+UT1hDCfDaFmdu3/3yY='; style-src 'unsafe-inline'; img-src data: https://yt3.ggpht.com https://yt3.googleusercontent.com; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>Paplovag Gaming | Átlátszó OBS-fedvény</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent!important;color:#fff5ef}
 #stage{position:absolute;width:2560px;height:1440px;transform-origin:0 0;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
@@ -33,6 +33,11 @@ async function getRoster(){
     return res.ok?await res.json():{};
   }catch{return {};}
 }
+function viaYoutube(p){
+  if(typeof p!=='string'||p.length>350)return false;
+  try{const u=new URL(p);return u.protocol==='https:'&&['yt3.ggpht.com','yt3.googleusercontent.com'].includes(u.hostname)&&!u.port&&!u.username&&!u.password&&!u.search&&!u.hash;}
+  catch{return false;}
+}
 function members(src){
   const seen=new Set();
   if(!Array.isArray(src))return [];
@@ -40,7 +45,7 @@ function members(src){
     const n=typeof o==='string'?o:o?.nev; if(typeof n!=='string')return [];
     const name=n.replace(/^\s*@+\s*/u,'').trim(); if(!name||seen.has(name))return [];
     seen.add(name);
-    const a=(typeof o?.kep==='string'&&/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/u.test(o.kep))?o.kep:'';
+    const a=(typeof o?.kep==='string'&&(/^data:image\/(?:png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/u.test(o.kep)||viaYoutube(o.kep)))?o.kep:'';
     return [{n:name,a}];
   });
 }
@@ -48,7 +53,7 @@ function putName(slot,person){
   const el=document.createElement('div');el.className='item textonly';
   const span=document.createElement('span');span.className='name';span.textContent=person.n;
   if(person.a){
-    const im=document.createElement('img');im.className='avatar';im.alt='';
+    const im=document.createElement('img');im.className='avatar';im.alt='';im.referrerPolicy='no-referrer';
     im.onload=()=>{el.classList.remove('textonly');el.prepend(im);};
     im.onerror=()=>{};im.src=person.a;
   }
