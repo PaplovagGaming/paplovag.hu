@@ -8,7 +8,7 @@
     <title>Paplovag MOD Center</title>
     <link rel="stylesheet" href="/mod/mod.css?v=20261014-stream-data" />
     <script src="/mod/mod.js?v=20261209-poll-test" defer></script>
-    <script type="module" src="/mod/poll-test.js?v=20261209-history1"></script>
+    <script type="module" src="/mod/poll-test.js?v=20261209-garas-modes1"></script>
     <script src="/mod/stream-data.js?v=20261014-stream-data" defer></script>
   </head>
   <body>
@@ -39,7 +39,7 @@
           <button class="nav-item selected" data-view="active">
             <span>◈</span> Nyereményjáték</button
           >
-          <button class="nav-item" data-view="poll-test"><span>◉</span> Szavazás teszt</button><button class="nav-item" data-view="stream">
+          <button class="nav-item" data-view="poll-test"><span>◉</span> Szavazás</button><button class="nav-item" data-view="stream">
             <span>▶</span> Élő stream</button
           ><button class="nav-item" data-view="stream-data">✎ Stream adatok
           </button><button class="nav-item" data-view="history">
@@ -87,13 +87,14 @@
           </div>
           <div id="notice" class="notice" role="status" hidden></div>
           <section id="view-poll-test" class="view" hidden>
-            <div class="heading"><div><p class="eyebrow">ADÁSON KÍVÜLI INTEGRÁCIÓS TESZT</p>
-              <h1>Garasos szavazás · teszt</h1>
-              <p>Külön tesztpontok. Az éles Garas és a nyereményjáték változatlan.</p></div></div>
+            <div class="heading"><div><p class="eyebrow">KÖZÖSSÉGI JÁTÉK</p>
+              <h1>Garasos szavazás</h1>
+              <p>Szavazás a meglévő Garassal, külön tesztmóddal.</p></div></div>
             <div class="giveaway-grid">
               <section class="card settings-card">
-                <h2>Próbakör</h2><p>Csak adáson kívüli teszt, külön tesztpontokkal. Az indításról, az idő lejártáról és az eredményről a bot automatikusan ír az elérhető Twitch-, YouTube- és Kick-chatbe.</p>
+                <h2>Új szavazás</h2><p>A tesztmód nem érinti a valódi Garast. Az indításról, az idő lejártáról és az eredményről a bot automatikusan ír az elérhető Twitch-, YouTube- és Kick-chatbe.</p>
                 <form id="poll-test-open">
+                  <label><input id="poll-test-mode" name="test" type="checkbox" checked disabled> Teszt szavazás</label>
                   <label>Kérdés<input name="question" maxlength="160" placeholder="Ki nyeri a következő kört?" required></label>
                   <div id="poll-test-options"></div>
                   <button type="button" class="button secondary" id="poll-test-add">+ Válasz</button>
@@ -121,7 +122,7 @@
                   <p id="poll-test-settlement"></p>
                   <button class="button primary" type="submit" disabled>Eredmény kihirdetése</button>
                 </form>
-                <button id="poll-test-cancel" class="button secondary" hidden>Próbakör törlése</button>
+                <button id="poll-test-cancel" class="button secondary" hidden>Szavazás törlése</button>
               </section></div>
           </section>
           <section id="view-active" class="view">
