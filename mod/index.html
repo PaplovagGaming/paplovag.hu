@@ -8,7 +8,7 @@
     <title>Paplovag MOD Center</title>
     <link rel="stylesheet" href="/mod/mod.css?v=20261014-stream-data" />
     <script src="/mod/mod.js?v=20261209-poll-test" defer></script>
-    <script type="module" src="/mod/poll-test.js?v=20261209-auto1"></script>
+    <script type="module" src="/mod/poll-test.js?v=20261209-history1"></script>
     <script src="/mod/stream-data.js?v=20261014-stream-data" defer></script>
   </head>
   <body>
@@ -100,6 +100,17 @@
                   <label>Percek<input name="minutes" type="number" min="1" max="20" value="2" required></label>
                   <button class="button primary wide" type="submit">Tesztkör indítása</button>
                 </form>
+                <details id="poll-test-library">
+                  <summary>Előzmények és sablonok</summary>
+                  <p class="muted">A betöltés csak az űrlapot tölti ki, nem indít szavazást.</p>
+                  <p id="poll-test-library-status" role="status"></p>
+                  <h3>Sablonok</h3>
+                  <button type="button" class="button secondary" id="poll-test-save-template">Mentés sablonként</button>
+                  <ul id="poll-test-templates"></ul>
+                  <h3>Lezárt tesztkörök</h3>
+                  <ul id="poll-test-history"></ul>
+                  <button type="button" class="button secondary" id="poll-test-more-history" hidden>Korábbi körök</button>
+                </details>
               </section>
               <section class="card participants-card">
                 <h2>Állapot</h2><p id="poll-test-status" role="status">Nincs tesztkör.</p>
