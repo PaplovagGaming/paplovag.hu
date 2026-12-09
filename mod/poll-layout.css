@@ -114,3 +114,8 @@
 @media (max-width: 760px) {
   #view-poll-test .card { --poll-gutter: 16px; }
 }
+
+/* The separate test ledger is not shown in the moderator UI. */
+#view-poll-test #poll-test-balances {
+  display: none;
+}
