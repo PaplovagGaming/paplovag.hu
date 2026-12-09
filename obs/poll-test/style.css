@@ -1,0 +1,21 @@
+:root{color-scheme:dark;--gold:#e5b872;--line:#604131;--ink:#131017;--fog:#b8aeb9;font:16px/1.45 system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:#f5ece5;background:#0d0a11}
+main{width:min(1100px,94%);margin:2rem auto}.eyebrow,a{color:var(--gold)}h1,h2{margin:.4em 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+.card{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+button,input,select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:.45em .7em}
+label{display:block;color:var(--fog);margin:.7rem 0}label input,label select{display:block;width:100%;margin-top:.25em;background:#100e14;color:white}
+button{color:#1b1009;background:var(--gold);font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#211823;color:#f5ece5;margin-top:.35rem}#notice{min-height:1.8rem;color:var(--gold)}
+ul{padding-left:1.35rem}
+.transparent{background:transparent}
+#widget{margin:3vh 3vw;width:min(70vw,1200px);padding:clamp(16px,1.3vw,34px);background:#130e19ed;border:1px solid #b88959;border-radius:20px;box-shadow:0 12px 38px #0008;font-size:clamp(15px,1.3vw,30px)}
+#widget header,.choice{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#widget header{color:var(--gold);font-size:.8em;letter-spacing:.13em}.choice{padding:.5em .8em;border:1px solid #765148;background:#2c2029;margin:.3em 0;border-radius:9px;overflow-wrap:anywhere}
+.choice span{color:#eadbd2;font-size:.82em}.choice.win{border-color:var(--gold);background:#55311d;animation:win .65s ease-out both;animation-delay:var(--since)}
+.choice.lose{animation:burn 1.65s ease-in both;animation-delay:var(--since)}
+#widget.fade{opacity:0;transition:opacity 1.9s}
+@keyframes win{0%{transform:scale(.97)}45%{transform:scale(1.045);box-shadow:0 0 38px #ffd17dbb}100%{transform:scale(1.015);box-shadow:0 0 18px #ee9b4166}}
+@keyframes burn{0%{opacity:1}28%{background:#773b20;box-shadow:0 0 18px #f86a2a}76%{opacity:.15;filter:brightness(.7);transform:translateY(-7px)}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.choice.win,.choice.lose{animation:none}.choice.lose{display:none}#widget.fade{transition:none}}
