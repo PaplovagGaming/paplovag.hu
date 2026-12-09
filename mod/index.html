@@ -7,7 +7,8 @@
     <meta name="referrer" content="no-referrer" />
     <title>Paplovag MOD Center</title>
     <link rel="stylesheet" href="/mod/mod.css?v=20261014-stream-data" />
-    <script src="/mod/mod.js?v=20261017-empty-close" defer></script>
+    <script src="/mod/mod.js?v=20261209-poll-test" defer></script>
+    <script type="module" src="/mod/poll-test.js"></script>
     <script src="/mod/stream-data.js?v=20261014-stream-data" defer></script>
   </head>
   <body>
@@ -84,6 +85,33 @@
             játékot vagy garasegyenleget.
           </div>
           <div id="notice" class="notice" role="status" hidden></div>
+          <section id="view-poll-test" class="view" hidden>
+            <div class="heading"><div><p class="eyebrow">ADÁSON KÍVÜLI INTEGRÁCIÓS TESZT</p>
+              <h1>Garasos szavazás · teszt</h1>
+              <p>Külön tesztpontok. Az éles Garas és a nyereményjáték változatlan.</p></div></div>
+            <div class="giveaway-grid">
+              <section class="card settings-card">
+                <h2>Próbakör</h2><p>Kick, YouTube, Twitch: csak a csatornatulajdonos chatje számít. Bejelentés teszteléséhez: <code>!szavazasteszt</code>.</p>
+                <form id="poll-test-open">
+                  <label>Kérdés<input name="question" maxlength="160" placeholder="Ki nyeri a következő kört?" required></label>
+                  <div id="poll-test-options"></div>
+                  <button type="button" class="button secondary" id="poll-test-add">+ Válasz</button>
+                  <label>Percek<input name="minutes" type="number" min="1" max="20" value="2" required></label>
+                  <button class="button primary wide" type="submit">Tesztkör indítása</button>
+                </form>
+              </section>
+              <section class="card participants-card">
+                <h2>Állapot</h2><p id="poll-test-status" role="status">Nincs tesztkör.</p>
+                <p id="poll-test-probes"></p><ul id="poll-test-tallies"></ul><p id="poll-test-balances"></p>
+                <p><a id="poll-test-widget-link" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Widget megnyitása ↗</a></p>
+                <form id="poll-test-result" hidden>
+                  <label>Helyes válasz<select id="poll-test-correct"></select></label>
+                  <p id="poll-test-settlement"></p>
+                  <button class="button primary" type="submit" disabled>Eredmény kihirdetése</button>
+                </form>
+                <button id="poll-test-cancel" class="button secondary" hidden>Próbakör törlése</button>
+              </section></div>
+          </section>
           <section id="view-active" class="view">
             <div class="heading">
               <div>
@@ -405,3 +433,4 @@
     </dialog>
   </body>
 </html>
+

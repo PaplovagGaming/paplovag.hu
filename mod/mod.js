@@ -15,7 +15,7 @@ let state = {
   draftDirty = false,
   formRevision = 0;
 let clockOffset = 0, rollingDialog = "", dialogTimer,lastRefresh=0,refreshInFlight=false,refreshPending=false,refreshRetryAfter=0;
-const viewNames={active:"Nyereményjáték",stream:"Élő stream","stream-data":"Stream adatok",history:"Előző sorsolások",audit:"Audit napló"};
+const viewNames={"poll-test":"Szavazás teszt",active:"Nyereményjáték",stream:"Élő stream","stream-data":"Stream adatok",history:"Előző sorsolások",audit:"Audit napló"};
 const presenceTab=crypto.randomUUID();
 let presenceSequence=0,presenceTimer,presenceEnabled=false;
 function renderPresence(moderators) {
@@ -366,10 +366,11 @@ function switchView(name) {
   );
   updatePresence();
   if(name==='stream-data'){window.ModStreamData?.open();return;}
+  if(name==='poll-test'){document.dispatchEvent(new Event('poll-test-open'));return;}
   if(user&&!busy)refresh();
 }
 async function refresh() {
-  if(view==='stream-data')return;
+  if(view==='stream-data'||view==='poll-test')return;
   if (demo) {
     render();
     return;
@@ -678,9 +679,10 @@ async function init() {
   presenceTimer=setInterval(()=>{if(!document.hidden)updatePresence();},20000);
   setInterval(() => {
     const interval=view==='active'?5000:30000;
-    if (view!=='stream-data' && !document.hidden && !busy && !refreshInFlight && !$("#app").hidden && Date.now()>=refreshRetryAfter && Date.now()-lastRefresh>=interval) refresh();
+    if (view!=='stream-data' && view!=='poll-test' && !document.hidden && !busy && !refreshInFlight && !$("#app").hidden && Date.now()>=refreshRetryAfter && Date.now()-lastRefresh>=interval) refresh();
   }, 1000);
   setInterval(()=>{if(state.currentRound){if(demo&&state.currentRound.claim_status==="awaiting"&&serverTime()>=Date.parse(state.currentRound.claim_deadline)){state.currentRound.claim_status="expired";state.entries.filter(e=>e.platform===state.currentRound.winner.platform&&e.user_id===state.currentRound.winner.user_id).forEach(e=>e.excluded=true);}render();}},1000);
   setInterval(tick, 1000);
 }
 init();
+
