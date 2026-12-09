@@ -23,7 +23,7 @@ function render(){
     }));
     id('options').replaceChildren(...cache.map(c=>c.row));
   }
-  for(const [i,o] of r.options.entries())cache[i].meta.textContent=o.people+' szavazó · '+o.stakes.toLocaleString('hu-HU')+' Garas';
+  for(const [i,o] of r.options.entries())cache[i].meta.textContent=o.people+' szavazó · '+o.stakes.toLocaleString('hu-HU')+' tesztpont';
 }
 const token=location.hash.slice(1);
 let stopped=!/^[A-Za-z0-9_-]{20,128}$/.test(token);
