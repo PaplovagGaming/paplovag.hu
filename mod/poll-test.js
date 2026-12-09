@@ -6,11 +6,11 @@ const errors={poll_test_unavailable:'A teszt adatbázisa nem kész.',round_activ
   invalid_settings:'Adj meg különböző válaszokat és érvényes időtartamot.',retry:'Az állapot megváltozott; próbáld újra.',
   not_waiting:'A szavazás még nincs lezárva.',not_found:'Nincs ilyen saját tesztkör.'};
 const announce=text=>el('status').textContent=text;
-function add(){
+function add(seed){
   const n=el('options').children.length;if(n>=8)return;
   const label=document.createElement('label'),input=document.createElement('input');
   label.append(choice(n)+' válasz');input.maxLength=70;input.required=true;
-  label.append(input);
+  if(typeof seed==='string')input.value=seed;label.append(input);
   if(n>=2){const remove=Object.assign(document.createElement('button'),{type:'button',className:'button secondary',textContent:'Eltávolítás'});
     remove.onclick=()=>{label.remove();[...el('options').children].forEach((e,i)=>e.firstChild.textContent=choice(i)+' válasz');el('add').disabled=false;};label.append(remove);}
   el('options').append(label);el('add').disabled=el('options').children.length>=8;
@@ -53,7 +53,83 @@ el('correct').onchange=async()=>{
     pinned={id:poll,correct:Number(raw)};result.querySelector('button').disabled=false;
   }catch(e){announce(errors[e.message]??'Az előnézet nem elérhető.');}};
 result.onsubmit=e=>{e.preventDefault();if(!pinned||!confirm('Kihirdeted a teszt eredményét?'))return;
-  const plan=pinned;operation(()=>request('/finish',plan));};
+  const plan=pinned;operation(async()=>{await request('/finish',plan);if(library.open)await loadHistory();});};
 el('cancel').onclick=()=>{if(round&&confirm('Törlöd a próbakört?')){const id=round.id;operation(()=>request('/cancel',{id}));}};
-el('add').onclick=add;add();add();document.addEventListener('poll-test-open',refresh);
+el('add').onclick=()=>add();add();add();document.addEventListener('poll-test-open',refresh);
 setInterval(()=>{if(!document.hidden&&!document.getElementById('view-poll-test').hidden)refresh();},1500);
+
+
+const library=el('library'), historyList=el('history'), templatesList=el('templates'), more=el('more-history');
+const defaultMinutes=2;
+let cursor=null, paging=false, templateLoading=false;
+const libStatus=msg=>el('library-status').textContent=msg;
+const draft=()=>({question:form.elements.question.value.trim(),
+  options:[...el('options').querySelectorAll('input')].map(e=>e.value.trim()),minutes:Number(form.elements.minutes.value)});
+const labelTime=new Intl.DateTimeFormat('hu-HU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Budapest'});
+function button(text,action){
+  const btn=Object.assign(document.createElement('button'),{type:'button',className:'button secondary',textContent:text});
+  btn.onclick=action;return btn;
+}
+function item(text,buttons){
+  const li=document.createElement('li'),p=document.createElement('p');p.textContent=text;li.append(p,...buttons);return li;
+}
+function copyIntoForm(row){
+  const old=draft();
+  if((old.question||old.options.some(Boolean))&&!confirm('Felülírod az űrlap jelenlegi vázlatát?'))return;
+  form.elements.question.value=row.question;
+  form.elements.minutes.value=String(row.minutes??defaultMinutes);
+  el('options').replaceChildren();row.options.forEach(o=>add(o));
+  form.elements.question.focus();
+  libStatus('Az űrlap kitöltve. Nem indult szavazás.');
+}
+async function loadHistory(append=false){
+  if(paging)return;
+  paging=true;more.disabled=true;
+  const query=append&&cursor?'?'+new URLSearchParams(cursor).toString():'';
+  try{
+    const rows=await request('/history'+query);
+    if(!append)historyList.replaceChildren();
+    for(const row of rows.items??[]){
+      const result=row.options[row.correct];
+      historyList.append(item(labelTime.format(row.finished)+' · '+row.question+' · Helyes: '+result+' · '+row.votes+' szavazó',
+        [button('Új kör ebből',()=>copyIntoForm(row)),button('Mentés sablonként',()=>saveTemplate(row))]));
+    }
+    if(!historyList.children.length)historyList.append(item('Még nincs elmentett lezárt kör.',[]));
+    cursor=rows.next;more.hidden=!cursor;
+  }catch{libStatus('Az előzmények most nem tölthetők be.');}
+  finally{paging=false;more.disabled=false;}
+}
+async function loadTemplates(){
+  if(templateLoading)return;templateLoading=true;
+  try{
+    const rows=await request('/templates');
+    templatesList.replaceChildren();
+    for(const row of rows.items??[]){
+      templatesList.append(item(row.name+' · '+row.question,[button('Betöltés',()=>copyIntoForm(row)),
+        button('Átnevezés',async()=>{
+          const name=prompt('A sablon új neve:',row.name)?.trim();if(!name||name===row.name)return;
+          await templateMutation('/templates/rename',{id:row.id,name},'A sablon átnevezve.');
+        }),button('Törlés',async()=>{
+          if(confirm('Törlöd ezt a sablont?'))await templateMutation('/templates/delete',{id:row.id},'A sablon törölve.');
+        })]));
+    }
+    if(!templatesList.children.length)templatesList.append(item('Még nincs mentett sablon.',[]));
+  }catch{libStatus('A sablonok most nem tölthetők be.');}
+  finally{templateLoading=false;}
+}
+let templateBusy=false;
+async function templateMutation(path,body,success){
+  if(templateBusy)return;templateBusy=true;
+  try{await request(path,body);libStatus(success);await loadTemplates();}
+  catch(e){libStatus(({invalid_template:'Adj meg sablonnevet, kérdést, különböző válaszokat és 1–20 percet.',
+    template_limit:'Legfeljebb 50 sablon menthető fiókonként.'})[e.message]??'A sablon módosítása nem sikerült.');}
+  finally{templateBusy=false;}
+}
+async function saveTemplate(row){
+  if(!row.question||row.options.length<2||row.options.some(o=>!o)){libStatus('Előbb adj meg egy kérdést és legalább két választ.');return;}
+  const name=prompt('Sablon neve:',row.question.slice(0,80))?.trim();if(!name)return;
+  await templateMutation('/templates/save',{name,question:row.question,options:row.options,minutes:row.minutes??defaultMinutes},'A sablon mentve.');
+}
+el('save-template').onclick=()=>saveTemplate(draft());
+more.onclick=()=>loadHistory(true);
+library.addEventListener('toggle',()=>{if(library.open){loadHistory();loadTemplates();}});
