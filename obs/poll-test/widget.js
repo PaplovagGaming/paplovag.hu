@@ -25,5 +25,17 @@ function render(){
   }
   for(const [i,o] of r.options.entries())cache[i].meta.textContent=o.people+' szavazó · '+o.stakes.toLocaleString('hu-HU')+' Garas';
 }
-async function refresh(){try{const reply=await fetch('/api/mod/poll-test/widget',{headers:{authorization:'Bearer '+decodeURIComponent(location.hash.slice(1))},cache:'no-store',signal:AbortSignal.timeout(3000)});if(!reply.ok)return;const next=await reply.json();stamp=performance.now();state=next;render();}catch{}finally{setTimeout(refresh,state?.round?1000:2500);}}
-refresh();setInterval(render,150);
+const token=location.hash.slice(1);
+let stopped=!/^[A-Za-z0-9_-]{20,128}$/.test(token);
+async function refresh(){
+  if(stopped)return;
+  try {
+    const reply=await fetch('/api/mod/poll-test/widget',{headers:{authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(3000)});
+    if(reply.status===401||reply.status===403){stopped=true;state=null;render();return;}
+    if(!reply.ok)return;
+    const next=await reply.json();
+    if(state?.round&&!next.round)stopped=true;
+    stamp=performance.now();state=next;render();
+  } catch {} finally {if(!stopped)setTimeout(refresh,state?.round?1000:2500);}
+}
+if(!stopped){refresh();setInterval(render,150);}
