@@ -98,12 +98,19 @@
                   <div id="poll-test-options"></div>
                   <button type="button" class="button secondary" id="poll-test-add">+ Válasz</button>
                   <label>Percek<input name="minutes" type="number" min="1" max="20" value="2" required></label>
+                  <fieldset>
+                    <legend>Automatikus tesztüzenetek</legend>
+                    <p class="muted">Válaszd ki, melyik ellenőrzött chatbe küldjön a bot indításkor, az idő lejártakor és az eredménykor.</p>
+                    <label><input type="checkbox" name="destination" value="twitch" disabled> Twitch</label>
+                    <label><input type="checkbox" name="destination" value="youtube" disabled> YouTube</label>
+                    <label><input type="checkbox" name="destination" value="kick" disabled> Kick</label>
+                  </fieldset>
                   <button class="button primary wide" type="submit">Tesztkör indítása</button>
                 </form>
               </section>
               <section class="card participants-card">
                 <h2>Állapot</h2><p id="poll-test-status" role="status">Nincs tesztkör.</p>
-                <p id="poll-test-probes"></p><ul id="poll-test-tallies"></ul><p id="poll-test-balances"></p>
+                <p id="poll-test-probes"></p><p id="poll-test-deliveries"></p><ul id="poll-test-tallies"></ul><p id="poll-test-balances"></p>
                 <p><a id="poll-test-widget-link" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Widget megnyitása ↗</a></p>
                 <form id="poll-test-result" hidden>
                   <label>Helyes válasz<select id="poll-test-correct"></select></label>
