@@ -29,14 +29,8 @@ function draw(data){
   const output=round?round.question+' · '+(waiting?'Eredményre várunk':round.state==='result'?'Kihirdetve':Math.max(0,Math.ceil((round.deadline-data.serverNow)/1000))+' mp'):'Nincs saját aktív tesztkör.';
   announce(output);
   el('balances').textContent=(data.balances??[]).map(b=>b.platform+': '+fmt.format(b.balance)+' tesztpont').join(' · ');
-  const recent=new Set(data.probes?.map(p=>p.platform));
-  el('probes').textContent='Utolsó 5 perc: '+['Kick','YouTube','Twitch'].map(p=>p+' '+(recent.has(p.toLowerCase())?'✓':'–')).join(' · ');
-  for(const field of form.querySelectorAll('input[name="destination"]')){
-    field.disabled=!!round||!recent.has(field.value);
-    if(!round&&!recent.has(field.value))field.checked=false;
-  }
   const delivered=(data.deliveries??[]).map(d=>d.platform+' / '+({open:'Indulás',close:'Idő lejárt',result:'Eredmény'}[d.kind]??d.kind));
-  el('deliveries').textContent=delivered.length?'A botnak átadva: '+delivered.join(' · '):'';
+  el('deliveries').textContent=delivered.length?'A botnak átadva: '+delivered.join(' · '):round?'A botnak még nem adtunk át értesítést.':'';
   el('tallies').replaceChildren(...(round?.options??[]).map((o,i)=>Object.assign(document.createElement('li'),{textContent:`!${choice(i).toLowerCase()} · ${o.name} · ${o.people} szavazó · ${fmt.format(o.stakes)} tesztpont`})));
   if(old!==round?.id){seq++;pinned=null;el('correct').replaceChildren(new Option('Válassz…',''),...(round?.options??[]).map((o,i)=>new Option(o.name,i)));el('settlement').textContent='';result.querySelector('button').disabled=true;}
   const token=round?.id&&sessionStorage.getItem('poll-test-widget:'+round.id);
@@ -46,7 +40,7 @@ async function refresh(){if(loading||busy)return;loading=true;
   try{const data=await request();disabled=false;draw(data);}catch(e){disabled=true;form.querySelector('[type=submit]').disabled=true;announce(errors[e.message]??'A teszt szolgáltatása nem elérhető.');}finally{loading=false;}}
 async function operation(fn){if(busy)return;busy=true;try{await fn();}catch(e){announce(errors[e.message]??'A kért művelet nem sikerült.');}finally{busy=false;await refresh();}}
 form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);
-  operation(async()=>{const r=await request('/open',{question:f.get('question'),minutes:Number(f.get('minutes')),destinations:f.getAll('destination'),options:[...el('options').querySelectorAll('input')].map(i=>i.value)});
+  operation(async()=>{const r=await request('/open',{question:f.get('question'),minutes:Number(f.get('minutes')),options:[...el('options').querySelectorAll('input')].map(i=>i.value)});
     sessionStorage.setItem('poll-test-widget:'+r.round.id,r.token);
   });};
 el('correct').onchange=async()=>{
