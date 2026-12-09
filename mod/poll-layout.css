@@ -1,0 +1,116 @@
+/* Match the MOD Center cards without changing voting behavior. */
+#view-poll-test .giveaway-grid {
+  align-items: start;
+}
+#view-poll-test .card {
+  --poll-gutter: 22px;
+  min-width: 0;
+  padding: var(--poll-gutter);
+  overflow-wrap: anywhere;
+}
+#view-poll-test .participants-card {
+  min-height: 0;
+  gap: 12px;
+}
+#view-poll-test .card > h2 {
+  margin: 0;
+}
+#view-poll-test .settings-card > h2 {
+  margin-bottom: 8px;
+}
+#view-poll-test .card > p {
+  margin: 0;
+}
+#view-poll-test .settings-card > p,
+#poll-test-deliveries,
+#poll-test-balances,
+#poll-test-library .muted {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+#view-poll-test .card form,
+#poll-test-options {
+  display: grid;
+  gap: 14px;
+}
+#view-poll-test .card form {
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+}
+#poll-test-open {
+  margin-top: 18px;
+}
+#view-poll-test .card label {
+  margin: 0;
+}
+#view-poll-test .card label:has(> #poll-test-mode) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+}
+#poll-test-mode {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--purple);
+}
+#poll-test-correct {
+  margin-top: 8px;
+}
+#poll-test-add,
+#poll-test-result > .button {
+  justify-self: start;
+}
+#poll-test-options .button {
+  margin-top: 7px;
+}
+#poll-test-cancel {
+  align-self: flex-start;
+}
+#poll-test-status:not(:empty) {
+  font-weight: 600;
+}
+#view-poll-test p:empty,
+#view-poll-test ul:empty,
+#view-poll-test p:has(> a[hidden]:only-child) {
+  display: none;
+}
+#poll-test-tallies, #poll-test-library ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#poll-test-tallies > li, #poll-test-library li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #11131c;
+}
+#poll-test-library {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+#poll-test-library summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+#poll-test-library[open] summary {
+  margin-bottom: 12px;
+}
+#poll-test-library h3 {
+  margin: 14px 0 8px;
+}
+#poll-test-library .button {
+  margin: 6px 6px 4px 0;
+}
+@media (max-width: 760px) {
+  #view-poll-test .card { --poll-gutter: 16px; }
+}
