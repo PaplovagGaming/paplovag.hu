@@ -237,7 +237,8 @@ function render() {
   text($("#stat-people"), format(entries.length));
   const tickets = entries.reduce((s, e) => s + e.tickets, 0);
   text($("#stat-tickets"), format(tickets));
-  text($("#stat-spent"), `${format(tickets * 100)} garas felhasználva`);
+  const spent = v2 ? entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.tickets) - 1) * 100, 0) : tickets * 100;
+  text($("#stat-spent"), `${format(spent)} garas felhasználva`);
   text(
     $("#stat-supporters"),
     format(
