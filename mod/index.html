@@ -190,8 +190,8 @@
                   <div class="field-pair">
                     <label
                       >Jegy ára (fix)
-                      <div class="fixed-price">
-                        100 garas / jegy
+                      <div class="fixed-price" id="giveaway-fixed-price">
+                        100 Garas / jegy
                       </div></label
                     ><label
                       >Maximum / platform<input
@@ -199,8 +199,8 @@
                         id="max-tickets"
                         type="number"
                         min="1"
-                        max="10"
-                        value="10"
+                        max="100"
+                        value="100"
                         required
                     /></label>
                   </div>
@@ -256,6 +256,8 @@
                     ✦ Sorsolás indítása
                   </button>
                   <button data-action="reroll" class="button primary wide">✦ Újrasorsolás</button>
+                  <button data-action="stop-draw" class="button secondary wide" hidden>További húzás lezárása</button>
+                  <ul id="giveaway-claim-list" hidden aria-label="Kisorsolt nyertesek"></ul>
                   <section id="claim-panel" class="claim-panel" hidden aria-live="polite">
                     <strong id="claim-winner"></strong>
                     <div id="claim-clock" class="claim-clock"></div>
@@ -447,4 +449,5 @@
     </dialog>
   </body>
 </html>
+
 
