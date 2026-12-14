@@ -73,7 +73,12 @@ const errors = {
     "Nem érkezett friss állapot a Streamer.bot adaptertől. Ellenőrizd, hogy az időzítő akció engedélyezve van-e.",
   invalid_keyword: "A kulcsszó 2–32 betű, szám, kötőjel vagy aláhúzás lehet.",
   invalid_prize: "Adj meg egy legfeljebb 200 karakteres nyereményt.",
-  invalid_ticket_limit: "A maximum 1–10 jegy lehet platformonként.",
+  giveaway_v2_release_disabled: "Az új nevezési szabályok indítása ki van kapcsolva.",
+  bot_update_required: "A frissített Streamer.bot még nem jelentkezett be. Az új játékszabályok indítása addig le van tiltva.",
+  draw_reveal_pending: "Várd meg, amíg az előző név megjelenik.",
+  draw_stopped: "A további húzás le van zárva.",
+  draw_not_stopped: "Előbb zárd le a további húzást.",
+  invalid_ticket_limit: "A maximum 1–100 jegy lehet platformonként.",
   state_conflict:
     "A játék állapota megváltozott, vagy már van aktív játék. Frissítsd a listát.",
   game_conflict: "Egy másik moderátor közben módosította a játékot.",
@@ -159,6 +164,19 @@ function claimSeconds(round = state.currentRound) {
 function render() {
   const g = state.active,
     entries = state.entries;
+  const v2 = g ? g.rules_version === 2 : state.defaults?.giveawayV2 === true;
+  const claims = state.claimRounds || [];
+  const waitingClaims = claims.filter(r => r.claim_status === "awaiting");
+  const list=$("#giveaway-claim-list");
+  list.replaceChildren();
+  list.hidden=!v2||!claims.length;
+  for(const r of claims) {
+    const name=serverTime()<Date.parse(r.reveal_at)?"Sorsolás folyamatban…":r.winner.display_name;
+    const label={awaiting:"Jelentkezésre vár",claimed:"Jelentkezett",expired:"Lejárt"}[r.claim_status]||"";
+    list.append(element("li","",`${name} · ${label}`));
+  }
+  $("#max-tickets").max = v2 ? "100" : "10";
+  text($("#giveaway-fixed-price"), v2 ? "Az első ingyenes, utána 100 Garas / jegy" : "100 Garas / jegy");
   const hasEligibleEntries = entries.some(e => Number(e.tickets) > 0 && !e.excluded);
   const exhausted = !hasEligibleEntries && (g?.status === "closed" || (g?.status === "drawn" && state.currentRound?.claim_status === "expired"));
   const editable = !g || g.status === "draft";
@@ -172,11 +190,11 @@ function render() {
     $("#prize").value = g.prize;
     $("#keyword").value = g.keyword;
     $("#note").value = g.note || "";
-    $("#max-tickets").value = g.max_tickets;
+    $("#max-tickets").value = g.ticket_limit ?? g.max_tickets;
     $("#claim-seconds").value = g.claim_seconds ?? 90;
     formRevision = g.revision;
   }
-  if(!g&&!draftDirty)$("#claim-seconds").value=state.defaults?.claimSeconds ?? 90;
+  if(!g&&!draftDirty){$("#claim-seconds").value=state.defaults?.claimSeconds ?? 90;$("#max-tickets").value=v2 ? 100 : 10;}
   text($("#game-status"), g ? statusNames[g.status] : "Nincs aktív játék");
   if(g?.status==="drawn")text($("#game-status"),state.currentRound?.claim_status==="claimed"?"Nyertes jelentkezett – lezárható":state.currentRound?.claim_status==="expired"?"Újrasorsolható":"Nyertes jelentkezésére vár");
   if(exhausted)text($("#game-status"),"Nincs több kisorsolható résztvevő – lezárható");
@@ -187,6 +205,20 @@ function render() {
     if (b.closest("#game-controls"))
       b.hidden = !g || !(actions[g.status] || []).includes(b.dataset.action);
     const round = state.currentRound;
+    if(v2 && g?.status==="drawn") {
+      if(b.dataset.action==="reroll") {
+        b.hidden=Boolean(g.draw_stopped); b.disabled=busy||!hasEligibleEntries||Boolean(g.draw_stopped)||(round?.reveal_at && serverTime()<Date.parse(round.reveal_at));
+        text(b,"✦ Következő nyertes"); return;
+      }
+      if(b.dataset.action==="stop-draw") {
+        b.hidden=Boolean(g.draw_stopped); b.disabled=busy||Boolean(g.draw_stopped); return;
+      }
+      if(b.dataset.action==="archive") {
+        b.hidden=!g.draw_stopped; b.disabled=busy||!g.draw_stopped||waitingClaims.length>0;
+        text(b,waitingClaims.length?"Nyertesek visszajelzésére vár":"Játék lezárása"); return;
+      }
+    }
+    if(b.dataset.action==="reroll")text(b,"✦ Újrasorsolás");
     if (g?.status === "closed" && b.dataset.action === "draw") b.disabled = busy || !hasEligibleEntries || Boolean(state.pending);
     if (g?.status === "closed" && b.dataset.action === "archive") b.disabled = busy || hasEligibleEntries || Boolean(state.pending);
     if (g?.status === "drawn" && b.dataset.action === "reroll") b.disabled = busy || !round || round.claim_status !== "expired" || serverTime() < Date.parse(round.claim_deadline) || !hasEligibleEntries;
@@ -268,7 +300,7 @@ function render() {
   $("#participants-empty").hidden = filtered.length > 0;
   text(
     $("#announcement-text"),
-    `🎁 Nyereményjáték! ${$("#prize").value || "{nyeremény}"} | Nevezés: !${$("#keyword").value || "{kulcsszó}"} <garas> | 100 garas/jegy, max. ${$("#max-tickets").value || 10} jegy/platform. Az adott platformon nevezéskor aktív támogatók 2× sorsolási súlyt kapnak.`,
+    `🎁 Nyereményjáték! ${$("#prize").value || "{nyeremény}"} | Nevezés: !${$("#keyword").value || "{kulcsszó}"}${v2 ? " [jegyszám] | Az első ingyenes, utána 100 Garas/jegy" : " <garas> | 100 Garas/jegy"}, max. ${$("#max-tickets").value || (v2 ? 100 : 10)} jegy/platform. Az adott platformon nevezéskor aktív támogatók 2× sorsolási súlyt kapnak.`,
   );
   $("#history-list").replaceChildren();
   if (!state.history.length)
@@ -484,6 +516,7 @@ $("#game-form").addEventListener("submit", (e) => {
     revision: formRevision,
     prize: $("#prize").value,
     keyword: $("#keyword").value,
+    rulesVersion: state.active?.rules_version ?? (!state.active && state.defaults?.giveawayV2 === true ? 2 : 1),
     maxTickets: Number($("#max-tickets").value),
     claimSeconds: Number($("#claim-seconds").value),
     note: $("#note").value,
@@ -495,10 +528,11 @@ $$("[data-action]").forEach((b) =>
     if (
       ["draw","reroll"].includes(action) &&
       !confirm(
-        action === "reroll" ? "Újrasorsolás a meglévő jegyekből, a nem jelentkezők kizárásával. Indítod?" : `Sorsolás a nevezéskor rögzített támogatói súlyokkal. A nyertesnek ${state.active?.claim_seconds ?? 90} másodperce lesz jelentkezni. Indítod?`,
+        action === "reroll" ? (state.active?.rules_version===2?"Húzod a következő nyertest a meglévő jegyekből?":"Újrasorsolás a meglévő jegyekből, a nem jelentkezők kizárásával. Indítod?") : `Sorsolás a nevezéskor rögzített támogatói súlyokkal. A nyertesnek ${state.active?.claim_seconds ?? 90} másodperce lesz jelentkezni. Indítod?`,
       )
     )
       return;
+    if(action==="stop-draw"&&!confirm("Nem húzható több név. A nyertesek hátralévő jelentkezési ideje megmarad. Lezárod a húzást?"))return;
     await mutate(`games/${state.active.id}/${action}`, {
       requestId: crypto.randomUUID(),
     });
@@ -685,4 +719,5 @@ async function init() {
   setInterval(tick, 1000);
 }
 init();
+
 
